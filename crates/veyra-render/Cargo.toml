@@ -1,0 +1,13 @@
+[package]
+name = "veyra-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+veyra-core.workspace = true
+unicode-segmentation.workspace = true
+unicode-width.workspace = true
+veyra-lsp.workspace = true
+veyra-config.workspace = true
+veyra-terminal.workspace = true

@@ -1,0 +1,9 @@
+[package]
+name = "veyra-dap"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+veyra-lsp.workspace = true
+serde_json.workspace = true

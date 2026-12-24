@@ -1,0 +1,11 @@
+[package]
+name = "veyra-tui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+veyra-editor.workspace = true
+veyra-render.workspace = true
+unicode-width.workspace = true
+libc.workspace = true

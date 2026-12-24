@@ -1,0 +1,89 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux-x86_64
+          - os: macos-latest
+            platform: macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev pkg-config xvfb xdotool xfonts-base
+      - if: runner.os == 'macOS'
+        run: brew install gtk4 pkgconf
+      - run: cargo +stable fmt --all --check
+      - run: cargo +stable clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo +stable test --locked --workspace
+      - run: cargo +stable build --locked --release -p veyra-cli
+      - if: runner.os == 'Linux'
+        run: |
+          python3 scripts/smoke-tui.py target/release/veyra
+          bash scripts/smoke-gui-x11.sh target/release/veyra
+          cargo +stable bench --locked -p veyra-core --bench engine
+      - run: |
+          mkdir -p dist
+          cp target/release/veyra README.md dist/
+          cp packaging/veyra.desktop dist/
+          tar -C dist -czf "veyra-${{ matrix.platform }}.tar.gz" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: veyra-${{ matrix.platform }}
+          path: veyra-${{ matrix.platform }}.tar.gz
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --target x86_64-pc-windows-gnu
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          path-type: inherit
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-pkgconf
+            zip
+      - shell: msys2 {0}
+        env:
+          CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER: gcc
+          CC_x86_64_pc_windows_gnu: gcc
+          PKG_CONFIG_ALLOW_CROSS: "1"
+        run: |
+          export PKG_CONFIG_PATH=/ucrt64/lib/pkgconfig
+          cargo +stable test --locked --workspace --target x86_64-pc-windows-gnu
+          cargo +stable build --locked --release -p veyra-cli --target x86_64-pc-windows-gnu
+          mkdir -p dist
+          cp target/x86_64-pc-windows-gnu/release/veyra.exe README.md dist/
+          pending=(dist/veyra.exe)
+          for ((i=0;i<${#pending[@]};i++)); do
+            while read -r name; do
+              if [[ -f "/ucrt64/bin/$name" && ! -f "dist/$name" ]]; then
+                cp "/ucrt64/bin/$name" dist/
+                pending+=("dist/$name")
+              fi
+            done < <(objdump -p "${pending[$i]}" | awk '/DLL Name:/ {print $3}')
+          done
+          (cd dist && zip -qr ../veyra-windows-x86_64.zip .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: veyra-windows-x86_64
+          path: veyra-windows-x86_64.zip

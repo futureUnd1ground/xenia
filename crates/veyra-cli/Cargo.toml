@@ -1,0 +1,27 @@
+[package]
+name = "veyra-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "veyra"
+path = "src/main.rs"
+
+[dependencies]
+veyra-core.workspace = true
+veyra-config.workspace = true
+veyra-plugin.workspace = true
+veyra-git.workspace = true
+serde_json.workspace = true
+veyra-editor.workspace = true
+veyra-lsp.workspace = true
+veyra-tui.workspace = true
+veyra-gui = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[features]
+default = ["gui"]
+gui = ["dep:veyra-gui"]
