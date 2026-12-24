@@ -1,0 +1,16 @@
+name: Attach Xenia 0.3.0-alpha.1 macOS builds
+on:
+  push:
+    branches: [ci/xenia-0.3.0-alpha.1-macos]
+permissions:
+  actions: write
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/attach-macos-release.py
+        env:
+          GH_TOKEN: ${{ github.token }}
