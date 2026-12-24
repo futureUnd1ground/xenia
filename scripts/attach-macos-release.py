@@ -1,6 +1,7 @@
 """One-time macOS attachment for the Xenia 0.3.0-alpha.1 prerelease."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -13,7 +14,7 @@ TAG = 'v0.3.0-alpha.1'
 PRIMARY = 51634143817
 FALLBACK = 51634858641
 TARGET = 'c559181370e6581e1d2feda1afe6bd4fe186b5de'
-REPO = 'futureUnd1ground/veyra'
+REPO = os.environ["GITHUB_REPOSITORY"]
 PLATFORMS = {
     'xenia-macos-arm64': ('arm64', 'Apple Silicon', (PRIMARY, FALLBACK)),
     'xenia-macos-x86_64': ('x86_64', 'Intel', (PRIMARY,)),
