@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Xenia
+Comment=Code editor
+Exec=xenia %F
+TryExec=xenia
+StartupWMClass=xenia
+Icon=accessories-text-editor
+Terminal=false
+Categories=Development;TextEditor;
+MimeType=text/plain;text/x-rust;text/x-python;text/x-c;text/x-c++src;

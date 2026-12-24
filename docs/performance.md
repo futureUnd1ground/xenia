@@ -4,13 +4,13 @@
 cargo fmt --all --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
-cargo bench --locked -p veyra-core --bench engine
-python3 scripts/smoke-tui.py target/release/veyra
-bash scripts/smoke-gui-x11.sh target/release/veyra
-target/release/veyra --measure-ui metrics.txt large.rs
+cargo bench --locked -p xenia-core --bench engine
+python3 scripts/smoke-tui.py target/release/xenia
+bash scripts/smoke-gui-x11.sh target/release/xenia
+target/release/xenia --measure-ui metrics.txt large.rs
 ```
 
-`engine` измеряет загрузку UTF-8 rope и время транзакции с 32 курсорами. Размер можно менять через `VEYRA_BENCH_MIB`. GUI-прогон загружает указанный файл в отдельном сеансе измерений, листает его и выполняет обратимые правки. Отчёт включает время от входа в процесс до первого GTK snapshot, время до загрузки документа, FPS по frame clock, p95 подготовки snapshot, задержку от синтетического ввода приложения до snapshot и RSS из `/proc/self/status`.
+`engine` измеряет загрузку UTF-8 rope и время транзакции с 32 курсорами. Размер можно менять через `XENIA_BENCH_MIB`. GUI-прогон загружает указанный файл в отдельном сеансе измерений, листает его и выполняет обратимые правки. Отчёт включает время от входа в процесс до первого GTK snapshot, время до загрузки документа, FPS по frame clock, p95 подготовки snapshot, задержку от синтетического ввода приложения до snapshot и RSS из `/proc/self/status`.
 
 Задержка до snapshot охватывает работу приложения. Физическая задержка монитора и устройства ввода требует внешнего измерения. Прогон X11 запускает отдельный Xvfb и проверяет путь от клавиатурных событий до сохранённого файла. TUI-тест вводит текст и выполняет команду через настоящий PTY.
 
@@ -19,12 +19,12 @@ target/release/veyra --measure-ui metrics.txt large.rs
 Linux, Niri, Wayland/Vulkan, дисплей 180 Гц, release-сборка. Два прогона файла 128 МиБ при разной фоновой нагрузке дали 184–347 мс от старта до загрузки документа, 145–180 FPS по frame clock и около 272 МиБ RSS. Исходный файл находился в `/tmp`. На Xvfb отдельный прогон 40 клавиатурных событий дал 8,3 мс p50 и 15,7 мс p95 от callback GTK до начала snapshot. Его можно повторить через второй параметр скрипта.
 
 ```bash
-bash scripts/smoke-gui-x11.sh target/release/veyra keyboard-metrics.txt
+bash scripts/smoke-gui-x11.sh target/release/xenia keyboard-metrics.txt
 ```
 
 В benchmark rope открыл 32 МиБ за 28,5 мс. Транзакция с 32 курсорами заняла 124 мкс p50 и 154 мкс p95. Подсветка Tree-sitter включается для файлов до 4 МиБ, LSP — до 8 МиБ. Эти ограничения касаются языковых сервисов. Файлы большего размера доступны для редактирования.
 
-Для Windows x86-64 и macOS arm64 локально выполнена кросс-проверка `veyra-core` и `veyra-config`. Полная сборка интерфейсов предусмотрена CI на нативных runners.
+Для Windows x86-64 и macOS arm64 локально выполнена кросс-проверка `xenia-core` и `xenia-config`. Полная сборка интерфейсов предусмотрена CI на нативных runners.
 
 Проверки сервисов через TUI на Linux прошли с реальным `rust-analyzer` для форматирования файла и с GDB для запуска программы, остановки на breakpoint и чтения стека. HTTP-путь AI проверен локальным тестовым endpoint с ответом в формате Ollama.
 
@@ -34,4 +34,4 @@ bash scripts/smoke-gui-x11.sh target/release/veyra keyboard-metrics.txt
 
 На Linux прошли отдельные проверки TUI с кириллицей, Vim Space и PTY, GUI с X11-клавиатурой, а также rust-analyzer до и после явного доверия к временной рабочей папке. Управляемый сервер версии 2026-12-21 загрузился во временный профиль с проверкой SHA-256 и отработал `--version`. Для Windows и macOS проверена компиляция ядра и конфигурации.
 
-В простое Veyra использовала 4% одного ядра по счётчикам процесса Linux за 3 секунды. Замер сделан в Xvfb с открытым README и включённым миганием курсора. Потребление в простое на Wayland требует отдельного замера.
+В простое Xenia использовала 4% одного ядра по счётчикам процесса Linux за 3 секунды. Замер сделан в Xvfb с открытым README и включённым миганием курсора. Потребление в простое на Wayland требует отдельного замера.

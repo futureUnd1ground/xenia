@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-app=$(realpath "${1:-target/debug/veyra}")
+app=$(realpath "${1:-target/debug/xenia}")
 work=$(mktemp -d)
 xserver=
 editor=
@@ -19,12 +19,12 @@ for _ in {1..100}; do
 done
 export DISPLAY=":$(cat "$work/display")"
 export GDK_BACKEND=x11
-export VEYRA_HOME="$work/veyra"
-mkdir -p "$VEYRA_HOME"
+export XENIA_HOME="$work/xenia"
+mkdir -p "$XENIA_HOME"
 printf 'first\nsecond\n' >"$work/source.txt"
 "$app" "$work/source.txt" >"$work/editor.log" 2>&1 &
 editor=$!
-window=$(timeout 8s xdotool search --sync --onlyvisible --name '^Veyra$' | head -1)
+window=$(timeout 8s xdotool search --sync --onlyvisible --name '^Xenia$' | head -1)
 xdotool windowfocus --sync "$window"
 sleep 0.4
 xdotool key --clearmodifiers ctrl+shift+p
@@ -57,7 +57,7 @@ editor=
 if [[ $# -ge 2 ]]; then
   "$app" --measure-input "$2" "$work/source.txt" >"$work/latency.log" 2>&1 &
   editor=$!
-  window=$(timeout 8s xdotool search --sync --onlyvisible --name '^Veyra$' | head -1)
+  window=$(timeout 8s xdotool search --sync --onlyvisible --name '^Xenia$' | head -1)
   xdotool windowfocus --sync "$window"
   sleep 0.4
   keys=()

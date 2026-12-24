@@ -1,0 +1,9 @@
+[package]
+name = "xenia-dap"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+xenia-lsp.workspace = true
+serde_json.workspace = true

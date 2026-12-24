@@ -1,0 +1,10 @@
+[package]
+name = "xenia-git"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+similar = "2.7"
+
+[dev-dependencies]
+tempfile.workspace = true

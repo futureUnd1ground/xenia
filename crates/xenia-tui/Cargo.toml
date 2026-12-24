@@ -1,0 +1,11 @@
+[package]
+name = "xenia-tui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+xenia-editor.workspace = true
+xenia-render.workspace = true
+unicode-width.workspace = true
+libc.workspace = true

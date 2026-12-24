@@ -1820,42 +1820,42 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
-name = "veyra-ai"
-version = "0.2.0-alpha.1"
+name = "xenia-ai"
+version = "0.3.0-alpha.1"
 dependencies = [
  "serde_json",
  "similar",
  "ureq",
  "url",
- "veyra-core",
+ "xenia-core",
 ]
 
 [[package]]
-name = "veyra-buffer"
-version = "0.2.0-alpha.1"
+name = "xenia-buffer"
+version = "0.3.0-alpha.1"
 dependencies = [
  "unicode-segmentation",
 ]
 
 [[package]]
-name = "veyra-cli"
-version = "0.2.0-alpha.1"
+name = "xenia-cli"
+version = "0.3.0-alpha.1"
 dependencies = [
  "serde_json",
  "tempfile",
- "veyra-config",
- "veyra-core",
- "veyra-editor",
- "veyra-git",
- "veyra-gui",
- "veyra-lsp",
- "veyra-plugin",
- "veyra-tui",
+ "xenia-config",
+ "xenia-core",
+ "xenia-editor",
+ "xenia-git",
+ "xenia-gui",
+ "xenia-lsp",
+ "xenia-plugin",
+ "xenia-tui",
 ]
 
 [[package]]
-name = "veyra-config"
-version = "0.2.0-alpha.1"
+name = "xenia-config"
+version = "0.3.0-alpha.1"
 dependencies = [
  "serde",
  "tempfile",
@@ -1864,26 +1864,26 @@ dependencies = [
 ]
 
 [[package]]
-name = "veyra-core"
-version = "0.2.0-alpha.1"
+name = "xenia-core"
+version = "0.3.0-alpha.1"
 dependencies = [
  "serde",
  "serde_json",
  "tempfile",
- "veyra-buffer",
+ "xenia-buffer",
 ]
 
 [[package]]
-name = "veyra-dap"
-version = "0.2.0-alpha.1"
+name = "xenia-dap"
+version = "0.3.0-alpha.1"
 dependencies = [
  "serde_json",
- "veyra-lsp",
+ "xenia-lsp",
 ]
 
 [[package]]
-name = "veyra-editor"
-version = "0.2.0-alpha.1"
+name = "xenia-editor"
+version = "0.3.0-alpha.1"
 dependencies = [
  "ignore",
  "image",
@@ -1894,37 +1894,37 @@ dependencies = [
  "similar",
  "tempfile",
  "unicode-segmentation",
- "veyra-ai",
- "veyra-config",
- "veyra-core",
- "veyra-dap",
- "veyra-git",
- "veyra-lsp",
- "veyra-plugin",
- "veyra-terminal",
+ "xenia-ai",
+ "xenia-config",
+ "xenia-core",
+ "xenia-dap",
+ "xenia-git",
+ "xenia-lsp",
+ "xenia-plugin",
+ "xenia-terminal",
 ]
 
 [[package]]
-name = "veyra-git"
-version = "0.2.0-alpha.1"
+name = "xenia-git"
+version = "0.3.0-alpha.1"
 dependencies = [
  "similar",
  "tempfile",
 ]
 
 [[package]]
-name = "veyra-gui"
-version = "0.2.0-alpha.1"
+name = "xenia-gui"
+version = "0.3.0-alpha.1"
 dependencies = [
  "pkg-config",
- "veyra-editor",
- "veyra-lsp",
- "veyra-render",
+ "xenia-editor",
+ "xenia-lsp",
+ "xenia-render",
 ]
 
 [[package]]
-name = "veyra-lsp"
-version = "0.2.0-alpha.1"
+name = "xenia-lsp"
+version = "0.3.0-alpha.1"
 dependencies = [
  "flate2",
  "serde",
@@ -1964,13 +1964,13 @@ dependencies = [
  "tree-sitter-zig",
  "ureq",
  "url",
- "veyra-core",
+ "xenia-core",
  "zip",
 ]
 
 [[package]]
-name = "veyra-plugin"
-version = "0.2.0-alpha.1"
+name = "xenia-plugin"
+version = "0.3.0-alpha.1"
 dependencies = [
  "mlua",
  "semver",
@@ -1982,33 +1982,33 @@ dependencies = [
 ]
 
 [[package]]
-name = "veyra-render"
-version = "0.2.0-alpha.1"
+name = "xenia-render"
+version = "0.3.0-alpha.1"
 dependencies = [
  "unicode-segmentation",
  "unicode-width",
- "veyra-config",
- "veyra-core",
- "veyra-lsp",
- "veyra-terminal",
+ "xenia-config",
+ "xenia-core",
+ "xenia-lsp",
+ "xenia-terminal",
 ]
 
 [[package]]
-name = "veyra-terminal"
-version = "0.2.0-alpha.1"
+name = "xenia-terminal"
+version = "0.3.0-alpha.1"
 dependencies = [
  "portable-pty",
  "vt100",
 ]
 
 [[package]]
-name = "veyra-tui"
-version = "0.2.0-alpha.1"
+name = "xenia-tui"
+version = "0.3.0-alpha.1"
 dependencies = [
  "libc",
  "unicode-width",
- "veyra-editor",
- "veyra-render",
+ "xenia-editor",
+ "xenia-render",
 ]
 
 [[package]]

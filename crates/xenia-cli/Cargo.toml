@@ -1,0 +1,27 @@
+[package]
+name = "xenia-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "xenia"
+path = "src/main.rs"
+
+[dependencies]
+xenia-core.workspace = true
+xenia-config.workspace = true
+xenia-plugin.workspace = true
+xenia-git.workspace = true
+serde_json.workspace = true
+xenia-editor.workspace = true
+xenia-lsp.workspace = true
+xenia-tui.workspace = true
+xenia-gui = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[features]
+default = ["gui"]
+gui = ["dep:xenia-gui"]

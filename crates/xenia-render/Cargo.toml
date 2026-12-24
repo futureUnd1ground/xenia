@@ -1,0 +1,13 @@
+[package]
+name = "xenia-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+xenia-core.workspace = true
+unicode-segmentation.workspace = true
+unicode-width.workspace = true
+xenia-lsp.workspace = true
+xenia-config.workspace = true
+xenia-terminal.workspace = true

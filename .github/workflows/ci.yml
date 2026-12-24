@@ -16,8 +16,10 @@ jobs:
         include:
           - os: ubuntu-24.04
             platform: linux-x86_64
-          - os: macos-latest
+          - os: macos-15
             platform: macos-arm64
+          - os: macos-15-intel
+            platform: macos-x86_64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -31,21 +33,24 @@ jobs:
       - run: cargo +stable fmt --all --check
       - run: cargo +stable clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo +stable test --locked --workspace
-      - run: cargo +stable build --locked --release -p veyra-cli
+      - run: cargo +stable build --locked --release -p xenia-cli
       - if: runner.os == 'Linux'
         run: |
-          python3 scripts/smoke-tui.py target/release/veyra
-          bash scripts/smoke-gui-x11.sh target/release/veyra
-          cargo +stable bench --locked -p veyra-core --bench engine
+          python3 scripts/smoke-tui.py target/release/xenia
+          bash scripts/smoke-gui-x11.sh target/release/xenia
+          cargo +stable bench --locked -p xenia-core --bench engine
       - run: |
           mkdir -p dist
-          cp target/release/veyra README.md dist/
-          cp packaging/veyra.desktop dist/
-          tar -C dist -czf "veyra-${{ matrix.platform }}.tar.gz" .
+          cp target/release/xenia README.md packaging/xenia-tui dist/
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            cp packaging/xenia.desktop dist/
+          fi
+          ./dist/xenia --version
+          tar -C dist -czf "xenia-${{ matrix.platform }}.tar.gz" .
       - uses: actions/upload-artifact@v4
         with:
-          name: veyra-${{ matrix.platform }}
-          path: veyra-${{ matrix.platform }}.tar.gz
+          name: xenia-${{ matrix.platform }}
+          path: xenia-${{ matrix.platform }}.tar.gz
 
   windows:
     runs-on: windows-latest
@@ -70,10 +75,10 @@ jobs:
         run: |
           export PKG_CONFIG_PATH=/ucrt64/lib/pkgconfig
           cargo +stable test --locked --workspace --target x86_64-pc-windows-gnu
-          cargo +stable build --locked --release -p veyra-cli --target x86_64-pc-windows-gnu
+          cargo +stable build --locked --release -p xenia-cli --target x86_64-pc-windows-gnu
           mkdir -p dist
-          cp target/x86_64-pc-windows-gnu/release/veyra.exe README.md dist/
-          pending=(dist/veyra.exe)
+          cp target/x86_64-pc-windows-gnu/release/xenia.exe README.md dist/
+          pending=(dist/xenia.exe)
           for ((i=0;i<${#pending[@]};i++)); do
             while read -r name; do
               if [[ -f "/ucrt64/bin/$name" && ! -f "dist/$name" ]]; then
@@ -82,8 +87,14 @@ jobs:
               fi
             done < <(objdump -p "${pending[$i]}" | awk '/DLL Name:/ {print $3}')
           done
-          (cd dist && zip -qr ../veyra-windows-x86_64.zip .)
+          if [[ -d /ucrt64/share/glib-2.0/schemas ]]; then
+            mkdir -p dist/share/glib-2.0
+            cp -r /ucrt64/share/glib-2.0/schemas dist/share/glib-2.0/
+          fi
+          (cd dist && zip -qr ../xenia-windows-x86_64.zip .)
+      - shell: pwsh
+        run: .\dist\xenia.exe --version
       - uses: actions/upload-artifact@v4
         with:
-          name: veyra-windows-x86_64
-          path: veyra-windows-x86_64.zip
+          name: xenia-windows-x86_64
+          path: xenia-windows-x86_64.zip

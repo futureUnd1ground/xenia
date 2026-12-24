@@ -1,16 +1,16 @@
-# Языки и серверы Veyra
+# Языки и серверы Xenia
 
-Язык выбирается по имени файла, расширению и shebang. Команда `Set document language…` переопределяет выбор для вкладки. Veyra распознаёт 33 языковых режима от Rust до CMake. Грамматики поставляются в сборке. JSX разделяет грамматику с JavaScript, TSX имеет собственную грамматику, JSONC использует грамматику JSON с комментариями. Поддержка построения Outline зависит от структуры языка.
+Язык выбирается по имени файла, расширению и shebang. Команда `Set document language…` переопределяет выбор для вкладки. Xenia распознаёт 33 языковых режима от Rust до CMake. Грамматики поставляются в сборке. JSX разделяет грамматику с JavaScript, TSX имеет собственную грамматику, JSONC использует грамматику JSON с комментариями. Поддержка построения Outline зависит от структуры языка.
 
-Veyra ищет серверы среди абсолютных каталогов `PATH`. Профиль может указать свою команду в `[servers]`. Для запуска сервера откройте корень проекта, вызовите `Trust project language tooling…` и введите `trust`. Доверие сохраняется для конкретного канонического пути. Оно также включает команды Run и Test, которые требуют отдельного подтверждения при каждом запуске. Настройки из открытой папки могут влиять на сам сервер после запуска, например через Cargo или Bundler.
+Xenia ищет серверы среди абсолютных каталогов `PATH`. Профиль может указать свою команду в `[servers]`. Для запуска сервера откройте корень проекта, вызовите `Trust project language tooling…` и введите `trust`. Доверие сохраняется для конкретного канонического пути. Оно также включает команды Run и Test, которые требуют отдельного подтверждения при каждом запуске. Настройки из открытой папки могут влиять на сам сервер после запуска, например через Cargo или Bundler.
 
 ## Установка и совместимость
 
-Таблица описывает способы установки от поставщиков. Для нативной проверки сборки нужен сервер, совместимый с установленными SDK и архитектурой. Реальный LSP-сеанс Veyra проверен с rust-analyzer на Linux. Остальные строки описывают обнаружение и команду запуска, а также требования поставщиков.
+Таблица описывает способы установки от поставщиков. Для нативной проверки сборки нужен сервер, совместимый с установленными SDK и архитектурой. Реальный LSP-сеанс Xenia проверен с rust-analyzer на Linux. Остальные строки описывают обнаружение и команду запуска, а также требования поставщиков.
 
 | Язык | Сервер и установка | Платформы и окружение |
 | --- | --- | --- |
-| Rust | Управляемая установка Veyra, компонент rustup или выпуск. [rust-analyzer](https://rust-analyzer.github.io/book/installation.html) | Linux, Windows, macOS. Нужен совместимый toolchain и `rust-src` |
+| Rust | Управляемая установка Xenia, компонент rustup или выпуск. [rust-analyzer](https://rust-analyzer.github.io/book/installation.html) | Linux, Windows, macOS. Нужен совместимый toolchain и `rust-src` |
 | C, C++ | LLVM, системный пакет или standalone-выпуск. [clangd](https://clangd.llvm.org/installation.html) | Linux, Windows, macOS. Для флагов проекта используется compilation database |
 | Python | PyPI или npm для BasedPyright, npm для Pyright. [BasedPyright](https://docs.basedpyright.com/latest/installation/command-line-and-language-server/), [Pyright](https://github.com/microsoft/pyright/blob/main/docs/installation.md) | Linux, Windows, macOS с поддерживаемым Python или Node.js |
 | JavaScript, TypeScript, JSX, TSX | Пакеты TypeScript и TypeScript Language Server в npm. [Установка и stdio](https://github.com/typescript-language-server/typescript-language-server) | Linux, Windows, macOS с Node.js и версией TypeScript, указанной поставщиком |
@@ -28,12 +28,12 @@ Veyra ищет серверы среди абсолютных каталогов
 ## Управляемые версии rust-analyzer
 
 ```bash
-veyra lsp list
-veyra lsp install rust-analyzer latest
-veyra lsp install rust-analyzer 2026-12-21
-veyra lsp pin rust-analyzer 2026-12-21 /path/to/project
-veyra lsp pin rust-analyzer system /path/to/project
-veyra lsp remove rust-analyzer 2026-12-21
+xenia lsp list
+xenia lsp install rust-analyzer latest
+xenia lsp install rust-analyzer 2026-12-21
+xenia lsp pin rust-analyzer 2026-12-21 /path/to/project
+xenia lsp pin rust-analyzer system /path/to/project
+xenia lsp remove rust-analyzer 2026-12-21
 ```
 
 В GUI и TUI есть команды установки, выбора версии, просмотра логов и перезапуска. Установка использует HTTPS, официальный выпуск и контрольную сумму SHA-256 из метаданных GitHub. Бинарник хранится в профиле. Установка SDK и запуск скриптов установки из проекта не входят в этот процесс. Опция `lsp_offline = true` отключает загрузки менеджера. Локальные серверы могут использовать свою сеть независимо от этой опции.

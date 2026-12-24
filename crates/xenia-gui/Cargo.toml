@@ -1,0 +1,13 @@
+[package]
+name = "xenia-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+xenia-editor.workspace = true
+xenia-render.workspace = true
+xenia-lsp.workspace = true
+
+[build-dependencies]
+pkg-config = "0.3.34"
