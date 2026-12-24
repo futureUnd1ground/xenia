@@ -6,7 +6,7 @@
 
 **Нативный редактор кода на Rust с общим ядром для GUI и TUI.** Xenia объединяет графический интерфейс GTK 4, терминальный редактор и headless-команды. Основная платформа сейчас — Linux с Wayland и X11.
 
-[Загрузки Xenia](https://github.com/futureUnd1ground/xenia/releases) · [Архив Veyra 0.2.0-alpha.1](https://github.com/futureUnd1ground/xenia/releases/tag/v0.2.0-alpha.1) · [Roadmap](ROADMAP.md) · [Совместимость Vim](docs/vim-compatibility.md) · [Языки и серверы](docs/languages.md)
+[Скачать Xenia](https://github.com/futureUnd1ground/xenia/releases/latest) · [Архив Veyra 0.2.0-alpha.1](https://github.com/futureUnd1ground/xenia/releases/tag/v0.2.0-alpha.1) · [Roadmap](ROADMAP.md) · [Совместимость Vim](docs/vim-compatibility.md) · [Языки и серверы](docs/languages.md)
 
 ![Xenia GUI с темой Gruvbox Dark, деревом проекта и Outline](docs/screenshots/gruvbox-dark.png)
 
@@ -22,6 +22,8 @@
 Сборка проверена на Linux. Полная нативная проверка Windows и macOS остаётся в [roadmap](ROADMAP.md).
 
 ## Готовые сборки
+
+[Windows x64](https://github.com/futureUnd1ground/xenia/releases/latest/download/xenia-windows-x86_64.zip) · [Linux x64](https://github.com/futureUnd1ground/xenia/releases/latest/download/xenia-linux-x86_64.tar.gz) · [Все архивы и статус macOS](https://github.com/futureUnd1ground/xenia/releases/latest) · [Теги версий](https://github.com/futureUnd1ground/xenia/tags)
 
 | Платформа | Архив и запуск |
 | --- | --- |
