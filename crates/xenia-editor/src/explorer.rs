@@ -292,6 +292,9 @@ mod tests {
         fs::create_dir_all(&nested)?;
         fs::create_dir_all(&other)?;
         fs::write(nested.join("Пример.md"), "# Existing\n")?;
+        let root = root.canonicalize()?;
+        let nested = nested.canonicalize()?;
+        let other = other.canonicalize()?;
         let mut editor = Editor::new(
             Profile {
                 directory: temp.path().join("profile"),
