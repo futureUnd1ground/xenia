@@ -1,100 +1,47 @@
-name: Build and test
-
+name: Verify the published Xenia Windows ZIP
 on:
   push:
-  pull_request:
-  workflow_dispatch:
-
+    branches: [ci/xenia-windows-release-smoke]
 permissions:
   contents: read
-
 jobs:
-  unix:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-24.04
-            platform: linux-x86_64
-          - os: macos-15
-            platform: macos-arm64
-          - os: macos-15-intel
-            platform: macos-x86_64
-    runs-on: ${{ matrix.os }}
+  launch:
+    runs-on: windows-2025
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
-      - if: runner.os == 'Linux'
+      - name: Download the public ZIP and open the GUI
+        shell: pwsh
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev pkg-config xvfb xdotool xfonts-base
-      - if: runner.os == 'macOS'
-        run: brew install gtk4 pkgconf
-      - run: cargo +stable fmt --all --check
-      - run: cargo +stable clippy --locked --workspace --all-targets -- -D warnings
-      - run: cargo +stable test --locked --workspace
-      - run: cargo +stable build --locked --release -p xenia-cli
-      - if: runner.os == 'Linux'
-        run: |
-          python3 scripts/smoke-tui.py target/release/xenia
-          bash scripts/smoke-gui-x11.sh target/release/xenia
-          cargo +stable bench --locked -p xenia-core --bench engine
-      - run: |
-          mkdir -p dist
-          cp target/release/xenia README.md packaging/xenia-tui dist/
-          if [[ "$RUNNER_OS" == Linux ]]; then
-            cp packaging/xenia.desktop dist/
-          fi
-          ./dist/xenia --version
-          tar -C dist -czf "xenia-${{ matrix.platform }}.tar.gz" .
-      - uses: actions/upload-artifact@v4
-        with:
-          name: xenia-${{ matrix.platform }}
-          path: xenia-${{ matrix.platform }}.tar.gz
-
-  windows:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: rustup toolchain install stable --profile minimal --target x86_64-pc-windows-gnu
-      - uses: msys2/setup-msys2@v2
-        with:
-          msystem: UCRT64
-          path-type: inherit
-          update: true
-          install: >-
-            mingw-w64-ucrt-x86_64-gcc
-            mingw-w64-ucrt-x86_64-gtk4
-            mingw-w64-ucrt-x86_64-pkgconf
-            zip
-      - shell: msys2 {0}
-        env:
-          CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER: gcc
-          CC_x86_64_pc_windows_gnu: gcc
-          PKG_CONFIG_ALLOW_CROSS: "1"
-        run: |
-          export PKG_CONFIG_PATH=/ucrt64/lib/pkgconfig
-          cargo +stable test --locked --workspace --target x86_64-pc-windows-gnu
-          cargo +stable build --locked --release -p xenia-cli --target x86_64-pc-windows-gnu
-          mkdir -p dist
-          cp target/x86_64-pc-windows-gnu/release/xenia.exe README.md dist/
-          pending=(dist/xenia.exe)
-          for ((i=0;i<${#pending[@]};i++)); do
-            while read -r name; do
-              if [[ -f "/ucrt64/bin/$name" && ! -f "dist/$name" ]]; then
-                cp "/ucrt64/bin/$name" dist/
-                pending+=("dist/$name")
-              fi
-            done < <(objdump -p "${pending[$i]}" | awk '/DLL Name:/ {print $3}')
-          done
-          if [[ -d /ucrt64/share/glib-2.0/schemas ]]; then
-            mkdir -p dist/share/glib-2.0
-            cp -r /ucrt64/share/glib-2.0/schemas dist/share/glib-2.0/
-          fi
-          (cd dist && zip -qr ../xenia-windows-x86_64.zip .)
-      - shell: pwsh
-        run: .\dist\xenia.exe --version
-      - uses: actions/upload-artifact@v4
-        with:
-          name: xenia-windows-x86_64
-          path: xenia-windows-x86_64.zip
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://github.com/futureUnd1ground/xenia/releases/download/v0.3.0-alpha.1'
+          $file = 'xenia-windows-x86_64.zip'
+          Invoke-WebRequest "$url/$file" -OutFile $file
+          Invoke-WebRequest "$url/SHA256SUMS" -OutFile SHA256SUMS
+          $manifest = Get-Content SHA256SUMS -Raw
+          if ($manifest -notmatch '(?m)^([a-f0-9]{64})  xenia-windows-x86_64\.zip\r?$') {
+            throw 'Windows ZIP missing from SHA256SUMS'
+          }
+          if ((Get-FileHash $file -Algorithm SHA256).Hash -ne $Matches[1]) {
+            throw 'Windows ZIP hash did not match'
+          }
+          Expand-Archive $file -DestinationPath package
+          $app = (Resolve-Path .\package\xenia.exe).Path
+          $env:XENIA_HOME = Join-Path $env:RUNNER_TEMP 'xenia-release-smoke'
+          & $app --version
+          if ($LASTEXITCODE -ne 0) { throw 'Version command failed' }
+          $process = Start-Process $app -WorkingDirectory (Split-Path $app) -PassThru -RedirectStandardOutput gui-out.log -RedirectStandardError gui-error.log
+          try {
+            for ($i = 0; $i -lt 100; $i++) {
+              $process.Refresh()
+              if ($process.HasExited) { throw "GUI exited with code $($process.ExitCode)" }
+              if ($process.MainWindowHandle -ne 0 -and $process.MainWindowTitle -eq 'Xenia') {
+                Write-Host "Verified native window: $($process.MainWindowTitle)"
+                return
+              }
+              Start-Sleep -Milliseconds 250
+            }
+            throw 'The Xenia window did not appear in 25 seconds'
+          } finally {
+            if (!$process.HasExited) { Stop-Process -Id $process.Id }
+            Get-Content gui-error.log
+          }
