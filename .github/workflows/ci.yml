@@ -16,7 +16,8 @@ jobs:
           $url = 'https://github.com/futureUnd1ground/xenia/releases/download/v0.3.0-alpha.1'
           $file = 'xenia-windows-x86_64.zip'
           Invoke-WebRequest "$url/$file" -OutFile $file
-          $manifest = (Invoke-WebRequest "$url/SHA256SUMS").Content
+          Invoke-WebRequest "$url/SHA256SUMS" -OutFile SHA256SUMS
+          $manifest = Get-Content SHA256SUMS -Raw
           if ($manifest -notmatch '(?m)^([a-f0-9]{64})  xenia-windows-x86_64\.zip\r?$') {
             throw 'Windows ZIP missing from SHA256SUMS'
           }
