@@ -3,7 +3,7 @@ on:
   push:
     branches: [ci/xenia-0.3.0-alpha.1-macos]
 permissions:
-  actions: read
+  actions: write
   contents: write
 jobs:
   attach:

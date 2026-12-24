@@ -88,6 +88,22 @@ def update_release(cache, verified):
     gh('release', 'edit', TAG, '--repo', REPO, '--notes-file', body)
 
 
+def retry_cancelled_builds(pending):
+    candidates = {run for _, _, runs in pending.values() for run in runs}
+    for run in sorted(candidates):
+        status = metadata('api', f'repos/{REPO}/actions/runs/{run}')
+        if status['status'] != 'completed' or status['run_attempt'] >= 4:
+            continue
+        jobs = metadata('api', f'repos/{REPO}/actions/runs/{run}/jobs')['jobs']
+        if not any('macos' in job['name'] and job['conclusion'] == 'cancelled' for job in jobs):
+            continue
+        print(f'Retrying cancelled macOS jobs in {run}', flush=True)
+        try:
+            gh('run', 'rerun', run, '--repo', REPO, '--failed')
+        except subprocess.CalledProcessError:
+            print(f'GitHub did not accept the retry for {run}; will check again', flush=True)
+
+
 with tempfile.TemporaryDirectory() as directory:
     cache = Path(directory)
     pending = dict(PLATFORMS)
@@ -106,5 +122,6 @@ with tempfile.TemporaryDirectory() as directory:
             print(f'Attached macOS {label}', flush=True)
             pending.pop(name)
         if pending:
+            retry_cancelled_builds(pending)
             print('Waiting for: ' + ', '.join(pending), flush=True)
             time.sleep(60)
