@@ -1,12 +1,12 @@
 # Xenia
 
-[![Build and test](https://github.com/futureUnd1ground/veyra/actions/workflows/ci.yml/badge.svg)](https://github.com/futureUnd1ground/veyra/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/futureUnd1ground/veyra?include_prereleases&label=release&color=607D49)](https://github.com/futureUnd1ground/veyra/releases)
+[![Build and test](https://github.com/futureUnd1ground/xenia/actions/workflows/ci.yml/badge.svg)](https://github.com/futureUnd1ground/xenia/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/futureUnd1ground/xenia?include_prereleases&label=release&color=607D49)](https://github.com/futureUnd1ground/xenia/releases)
 ![Rust](https://img.shields.io/badge/Rust-2024-242522?logo=rust)
 
 **Нативный редактор кода на Rust с общим ядром для GUI и TUI.** Xenia объединяет графический интерфейс GTK 4, терминальный редактор и headless-команды. Основная платформа сейчас — Linux с Wayland и X11.
 
-[Загрузки Xenia](https://github.com/futureUnd1ground/veyra/releases) · [Архив Veyra 0.2.0-alpha.1](https://github.com/futureUnd1ground/veyra/releases/tag/v0.2.0-alpha.1) · [Roadmap](ROADMAP.md) · [Совместимость Vim](docs/vim-compatibility.md) · [Языки и серверы](docs/languages.md)
+[Загрузки Xenia](https://github.com/futureUnd1ground/xenia/releases) · [Архив Veyra 0.2.0-alpha.1](https://github.com/futureUnd1ground/xenia/releases/tag/v0.2.0-alpha.1) · [Roadmap](ROADMAP.md) · [Совместимость Vim](docs/vim-compatibility.md) · [Языки и серверы](docs/languages.md)
 
 ![Xenia GUI с темой Gruvbox Dark, деревом проекта и Outline](docs/screenshots/gruvbox-dark.png)
 
