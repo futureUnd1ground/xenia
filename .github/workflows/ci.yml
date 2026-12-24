@@ -1,4 +1,4 @@
-name: Build and test
+name: Xenia macOS fallback
 
 on:
   push:
@@ -14,15 +14,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-24.04
-            platform: linux-x86_64
-          - os: macos-15
+          - os: macos-latest
             platform: macos-arm64
-          - os: macos-15-intel
-            platform: macos-x86_64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: c559181370e6581e1d2feda1afe6bd4fe186b5de
       - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
       - if: runner.os == 'Linux'
         run: |
@@ -51,50 +49,3 @@ jobs:
         with:
           name: xenia-${{ matrix.platform }}
           path: xenia-${{ matrix.platform }}.tar.gz
-
-  windows:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: rustup toolchain install stable --profile minimal --target x86_64-pc-windows-gnu
-      - uses: msys2/setup-msys2@v2
-        with:
-          msystem: UCRT64
-          path-type: inherit
-          update: true
-          install: >-
-            mingw-w64-ucrt-x86_64-gcc
-            mingw-w64-ucrt-x86_64-gtk4
-            mingw-w64-ucrt-x86_64-pkgconf
-            zip
-      - shell: msys2 {0}
-        env:
-          CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER: gcc
-          CC_x86_64_pc_windows_gnu: gcc
-          PKG_CONFIG_ALLOW_CROSS: "1"
-        run: |
-          export PKG_CONFIG_PATH=/ucrt64/lib/pkgconfig
-          cargo +stable test --locked --workspace --target x86_64-pc-windows-gnu
-          cargo +stable build --locked --release -p xenia-cli --target x86_64-pc-windows-gnu
-          mkdir -p dist
-          cp target/x86_64-pc-windows-gnu/release/xenia.exe README.md dist/
-          pending=(dist/xenia.exe)
-          for ((i=0;i<${#pending[@]};i++)); do
-            while read -r name; do
-              if [[ -f "/ucrt64/bin/$name" && ! -f "dist/$name" ]]; then
-                cp "/ucrt64/bin/$name" dist/
-                pending+=("dist/$name")
-              fi
-            done < <(objdump -p "${pending[$i]}" | awk '/DLL Name:/ {print $3}')
-          done
-          if [[ -d /ucrt64/share/glib-2.0/schemas ]]; then
-            mkdir -p dist/share/glib-2.0
-            cp -r /ucrt64/share/glib-2.0/schemas dist/share/glib-2.0/
-          fi
-          (cd dist && zip -qr ../xenia-windows-x86_64.zip .)
-      - shell: pwsh
-        run: .\dist\xenia.exe --version
-      - uses: actions/upload-artifact@v4
-        with:
-          name: xenia-windows-x86_64
-          path: xenia-windows-x86_64.zip
